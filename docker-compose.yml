@@ -1,7 +1,8 @@
 services:
   raid-helper-attendance:
     build: .
-    container_name: raid-helper-attendance-bot
+    # Override per stack to run a second instance (own Discord app, own guild).
+    container_name: ${RAID_HELPER_ATTENDANCE_CONTAINER_NAME:-raid-helper-attendance-bot}
     restart: unless-stopped
     environment:
       DB_PATH: /app/data/bot.sqlite

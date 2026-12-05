@@ -193,6 +193,17 @@ the variables from [`.env.example`](./.env.example) plus:
 | `RAID_HELPER_ATTENDANCE_DATA_PATH` | `/mnt/user/appdata/raid-helper-attendance-bot/data` (create it and `chown -R 1000:1000` it first) |
 | `BOT_REPLICAS` | `1` (`0` keeps the stack deployed but offline, so two instances never share the token) |
 
+**Several guilds.** The bot is single-guild by design (one guild id, one Raid-Helper key, one
+database without a guild column), so each guild gets its own instance: its own Discord
+application (never a shared token), its own Portainer stack built from this same repo, and its
+own data folder. `RAID_HELPER_ATTENDANCE_CONTAINER_NAME` (default `raid-helper-attendance-bot`)
+keeps the container names apart. Every push then needs a redeploy of each stack.
+
+| Stack | Guild | Container / data folder |
+|---|---|---|
+| `raid-helper-attendance-bot` | original guild | defaults |
+| `pewpewpew-attendance-bot` | `1320009517764710524` | `RAID_HELPER_ATTENDANCE_CONTAINER_NAME=pewpewpew-attendance-bot`, `RAID_HELPER_ATTENDANCE_DATA_PATH=/mnt/user/appdata/pewpewpew-attendance-bot/data` |
+
 The container runs as `node` (1000:1000) with every capability dropped and `no-new-privileges`.
 The Docker tab icon comes from `icon/raid-helper-attendance-bot-256.png` via jsDelivr. To change
 it, add a file with a new name (jsDelivr caches `@main` for up to 7 days).
@@ -243,6 +254,12 @@ Dry-run unless `--apply`; run it from a machine with SSH access, nothing is inst
 ssh root@192.168.1.240 'bash -s -- --help' < scripts/restore-raid-helper-attendance-data-unraid.sh
 ssh root@192.168.1.240 'bash -s --' < scripts/restore-raid-helper-attendance-data-unraid.sh            # dry-run, latest backup
 ssh root@192.168.1.240 'bash -s -- --apply' < scripts/restore-raid-helper-attendance-data-unraid.sh    # restore
+```
+
+For another instance, point the script at its container and folder:
+
+```bash
+ssh root@192.168.1.240 'bash -s -- --container pewpewpew-attendance-bot --data-dir /mnt/user/appdata/pewpewpew-attendance-bot/data' < scripts/restore-raid-helper-attendance-data-unraid.sh
 ```
 
 ## Known limitations / things to revisit
